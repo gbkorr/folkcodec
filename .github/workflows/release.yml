@@ -1,0 +1,88 @@
+# On a version tag (v1.2.0, ...): build the fkc tool and the library for Linux (x86_64,
+# aarch64; static, runs on any distribution) and macOS (one universal binary for arm64 and
+# x86_64), run the tests, and attach the archives to a GitHub release of that tag.
+#
+# Each archive holds bin/fkc, lib/libfkc.a, include/fkc.h, lib/pkgconfig/fkc.pc and the
+# licences. Windows is not built yet (see the README's to-do list).
+name: release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            arch: x86_64
+          - os: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.os }}
+    container: alpine:3.21
+    steps:
+      - uses: actions/checkout@v4
+      - run: apk add --no-cache build-base cmake
+      - name: Build (static, musl)
+        run: |
+          cmake -S libfkc -B build -DFKC_BUILD_SHARED=OFF -DCMAKE_EXE_LINKER_FLAGS=-static
+          cmake --build build -j4
+          ctest --test-dir build --output-on-failure
+      - name: Package
+        run: |
+          name=fkc-${GITHUB_REF_NAME#v}-linux-${{ matrix.arch }}
+          cmake --install build --prefix "$name"
+          cp libfkc/LICENSE libfkc/THIRD_PARTY.md "$name"/
+          cp -r libfkc/third_party "$name"/licenses-third-party
+          find "$name"/licenses-third-party -type f ! -name 'COPYING*' ! -path '*LICENSE*' -delete
+          "$name"/bin/fkc 2>&1 | head -1      # runs
+          tar -czf "$name.tar.gz" "$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: '*.tar.gz'
+
+  macos:
+    runs-on: macos-latest
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (universal arm64 + x86_64)
+        run: |
+          cmake -S libfkc -B build -DFKC_BUILD_SHARED=OFF '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64'
+          cmake --build build -j4
+          ctest --test-dir build --output-on-failure
+      - name: Package
+        run: |
+          name=fkc-${GITHUB_REF_NAME#v}-macos-universal
+          cmake --install build --prefix "$name"
+          cp libfkc/LICENSE libfkc/THIRD_PARTY.md "$name"/
+          cp -r libfkc/third_party "$name"/licenses-third-party
+          find "$name"/licenses-third-party -type f ! -name 'COPYING*' ! -path '*LICENSE*' -delete
+          lipo -info "$name"/bin/fkc
+          tar -czf "$name.tar.gz" "$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: '*.tar.gz'
+
+  publish:
+    needs: [linux, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist && sha256sum -- *.tar.gz > SHA256SUMS && cd ..
+          notes="$(awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## " {p = index($0, v) > 0; next} p' CHANGELOG.md)"
+          gh release create "$GITHUB_REF_NAME" dist/* --title "fkc ${GITHUB_REF_NAME#v}" --notes "$notes"

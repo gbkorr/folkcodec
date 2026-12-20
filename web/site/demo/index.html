@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fkc: listening comparison</title>
+<meta name="description" content="Historic folk recordings coded with fkc at 1, 2 and 4 kbit/s, next to Opus at 6 and 12 kbit/s.">
+<link rel="stylesheet" href="{{ROOT}}assets/site.css">
+<link rel="stylesheet" href="demo.css">
+<link rel="icon" href="{{ROOT}}assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<!--#masthead page="demo"-->
+<main>
+  <h1>Listening comparison</h1>
+  <div class="prose">
+    <p>Each recording is given in several versions: the original as the codecs receive it (mono,
+    16 kHz), Opus at 6 kbit/s (its lowest rate) and at 12 kbit/s, both in music mode, and fkc at
+    1.5, 2 and 4 kbit/s (2 is its default; 4 its high-quality rate). The number under each button is the measured rate of the actual stream.
+    Every version is matched to the same loudness (−21 LUFS), so the differences are not just level.</p>
+    <p class="muted small">Pick a version to play it. Another version of the same recording carries on
+    from the same moment, for quick comparison. Keys: <kbd>1</kbd>–<kbd>9</kbd> switch version,
+    <kbd>Space</kbd> play or pause, <kbd>←</kbd> <kbd>→</kbd> seek 5&nbsp;s, <kbd>↑</kbd> <kbd>↓</kbd>
+    previous or next recording. The fkc files themselves can be downloaded under their buttons, and
+    played back on the <a href="{{ROOT}}encode/">transcoder page</a>.</p>
+  </div>
+
+  <div class="table-wrap">
+    <table class="compare" id="compare">
+      <thead><tr id="head"><th scope="col">Recording</th></tr></thead>
+      <tbody id="rows"><tr><td class="muted">Loading the recordings…</td></tr></tbody>
+    </table>
+  </div>
+
+  <section class="credits prose" aria-labelledby="credits-title">
+    <h2 id="credits-title">Sources and credits</h2>
+    <div id="credits"></div>
+  </section>
+</main>
+<!--#colophon-->
+
+<div class="transport-dock">
+  <div class="transport" aria-label="Player">
+    <button class="play" type="button" aria-label="Play"></button>
+    <div class="now"><b>Nothing playing</b><span>Pick a version above</span></div>
+    <input class="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+    <span class="time">0:00 / 0:00</span>
+  </div>
+</div>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

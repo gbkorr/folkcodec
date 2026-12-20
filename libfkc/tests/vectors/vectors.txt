@@ -1,0 +1,12 @@
+# fkc conformance vectors, written by gen_vectors with libfkc 1.2.1; see README.md
+libm 3cecec33c4a9ee35
+# vector name nframes K slow_age gain_q stream_bytes params_fnv1a64 pcm_samples
+vector voice_pluck_1000 201 8 1 0 499 7382c206dedaf68d 64000
+vector pluck_noise_2000 201 16 1 0 998 62e5c8699839c0c8 64000
+vector glide_chord_3000 201 24 1 0 889 764cadcc446ca7dd 64000
+vector voice_pluck_6000 201 48 255 0 1522 21a0c480fdc52827 64000
+vector quiet_2000 201 16 1 46 1002 3ce8b03f0d26aff9 64000
+vector params_k1_age0 51 1 0 12 191 3a8efc242f7fd37e 16000
+vector params_k80_age2 51 80 2 60 1932 12b3fd71a262e15f 16000
+vector params_k80_age0 101 80 0 60 3196 74792f445318733f 32000
+vector params_nframes2 2 14 1 0 38 79d2db5b87f51f1a 320

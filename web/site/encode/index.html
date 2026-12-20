@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fkc: transcoder</title>
+<meta name="description" content="Encode audio with fkc, or play and convert an .fkc file, in the browser. Nothing is uploaded.">
+<link rel="stylesheet" href="{{ROOT}}assets/site.css">
+<link rel="stylesheet" href="encode.css">
+<link rel="icon" href="{{ROOT}}assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<!--#masthead page="encode"-->
+<main>
+  <h1>Transcoder</h1>
+  <p class="prose">Encode a recording of your own with fkc and hear the result, or play an
+  <code>.fkc</code> file and convert it to MP3 or WAV. Everything happens in this browser, with the
+  reference library compiled to WebAssembly: your file is not uploaded anywhere.</p>
+
+  <!-- 1. the file -->
+  <section class="panel" aria-labelledby="pick-title">
+    <h2 id="pick-title" class="kicker">1 · File</h2>
+    <div class="drop" id="drop">
+      <input type="file" id="file" class="visually-hidden" accept="audio/*,.fkc,.wav,.mp3,.flac,.ogg,.opus,.m4a,.webm">
+      <label for="file" class="button primary">Choose a file</label>
+      <span class="hint">or drop one here: any audio the browser can play (WAV, MP3, FLAC, Ogg…), up to
+        20 minutes, or an <code>.fkc</code> file</span>
+    </div>
+    <p class="fileinfo" id="fileinfo" hidden></p>
+  </section>
+
+  <!-- 2. the rate (audio files only) -->
+  <section class="panel" id="encode-panel" aria-labelledby="rate-title">
+    <h2 id="rate-title" class="kicker">2 · Bit rate</h2>
+    <fieldset class="dial" id="rates">
+      <legend class="visually-hidden">Bit rate</legend>
+      <div class="scale" id="scale"><!-- filled in by encode.js from RATES --></div>
+    </fieldset>
+    <p class="rate-note" id="rate-note" aria-live="polite"></p>
+    <button type="button" class="primary" id="encode" disabled>Encode</button>
+  </section>
+
+  <!-- progress and messages -->
+  <div class="status" id="status" role="status" aria-live="polite" hidden>
+    <svg class="gauge" id="gauge" viewBox="0 0 64 38" aria-hidden="true">
+      <path class="arc" d="M6 34 A26 26 0 0 1 58 34"/>
+      <g class="ticks"></g>
+      <line class="needle" id="needle" x1="32" y1="34" x2="32" y2="11"/>
+      <circle cx="32" cy="34" r="2.6"/>
+    </svg>
+    <span id="status-text"></span>
+  </div>
+
+  <!-- 3. the result -->
+  <section class="panel result" id="result" aria-labelledby="result-title" hidden>
+    <h2 id="result-title" class="kicker">3 · Listen</h2>
+    <div class="versions" id="versions" role="group" aria-label="Version"></div>
+    <div class="transport" aria-label="Player">
+      <button class="play" type="button" aria-label="Play"></button>
+      <div class="now"><b></b><span></span></div>
+      <input class="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+      <span class="time">0:00 / 0:00</span>
+    </div>
+    <div class="downloads" id="downloads"></div>
+
+    <div class="details" id="details">
+      <h3 class="kicker">Details</h3>
+      <dl class="stats" id="stats"></dl>
+      <div class="bits" id="bits" hidden>
+        <div class="bar" id="bitbar" aria-hidden="true"></div>
+        <ul class="legend" id="bitlegend"></ul>
+      </div>
+
+      <div class="spectro" id="spectro">
+        <div class="spectro-bar">
+          <span class="kicker">Spectrograms</span>
+          <label class="check" id="overlay-label"><input type="checkbox" id="overlay" checked> show the coded partials</label>
+          <span class="zoom" role="group" aria-label="Zoom">
+            <button type="button" class="link" data-zoom="0" aria-pressed="true">whole file</button> ·
+            <button type="button" class="link" data-zoom="25" aria-pressed="false">detail</button> ·
+            <button type="button" class="link" data-zoom="50" aria-pressed="false">fine</button>
+          </span>
+        </div>
+        <div class="scroller" id="scroller">
+          <div class="lanes" id="lanes"><!-- one lane per spectrogram, a time axis and a playback cursor --></div>
+        </div>
+        <p class="caption muted small" id="spectro-caption"></p>
+      </div>
+    </div>
+  </section>
+</main>
+<!--#colophon-->
+<script type="module" src="encode.js"></script>
+</body>
+</html>

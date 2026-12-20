@@ -1,0 +1,58 @@
+# Build libfkc and the fkc tool and run the tests on every push and pull request:
+# Linux x86_64 and aarch64 (glibc and musl) and macOS arm64.
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+        cc: [gcc, clang]
+        exclude:
+          - os: macos-latest      # gcc is an alias of clang there
+            cc: gcc
+    runs-on: ${{ matrix.os }}
+    env:
+      CC: ${{ matrix.cc }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cmake -S libfkc -B build -DFKC_WERROR=ON
+          cmake --build build -j4
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  musl:
+    # the toolchain of the static Linux release binaries
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    container: alpine:3.21
+    steps:
+      - uses: actions/checkout@v4
+      - run: apk add --no-cache build-base cmake
+      - name: Build
+        run: |
+          cmake -S libfkc -B build -DFKC_WERROR=ON
+          cmake --build build -j4
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  vlc:
+    # the VLC 3.0 plugin builds against the distribution's VLC development files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvlccore-dev
+      - name: Build
+        run: |
+          cmake -S vlc -B build-vlc
+          cmake --build build-vlc -j4
+          nm -D --defined-only build-vlc/libfkc_plugin.so

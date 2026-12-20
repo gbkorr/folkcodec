@@ -1,0 +1,47 @@
+/* SPDX-License-Identifier: MIT
+ * The specification page: long-form reading, a side table of contents on wide screens. */
+
+.spec-layout { display: block; }
+.spec { margin: 0 auto; }
+.spec h1 { font-size: 2rem; margin-top: 2rem; }
+.spec h2 {
+  margin-top: 3rem; padding-top: .6rem; border-top: 3px double var(--rule);
+}
+.spec h3 { margin-top: 2.2rem; }
+.spec h1, .spec h2, .spec h3, .spec h4 { scroll-margin-top: 1rem; }
+.spec .anchor {
+  color: var(--rule); text-decoration: none; font-weight: 400; font-size: .8em;
+  opacity: 0; transition: opacity .15s;
+}
+.spec :is(h1, h2, h3, h4):hover .anchor, .spec .anchor:focus { opacity: 1; }
+.spec .anchor:hover { color: var(--partials); }
+.spec a.secref { text-decoration-style: dotted; }
+.spec table { font-size: .9rem; }
+.spec td code, .spec th code { font-size: .88em; }
+.spec hr { margin: 2.5rem 0; }
+.spec :target { background: linear-gradient(var(--paper-dark), var(--paper-dark)) no-repeat; background-size: 100% 100%; }
+
+/* the table of contents: hidden on narrow screens (the document has its own Contents) */
+.spec-toc { display: none; }
+@media (min-width: 72rem) {
+  .spec-layout {
+    display: grid; grid-template-columns: 15rem minmax(0, var(--measure)); gap: 3rem;
+    justify-content: center; max-width: 80rem;
+  }
+  .spec { margin: 0; }
+  .spec-toc {
+    display: block; position: sticky; top: 0; align-self: start;
+    max-height: 100vh; overflow-y: auto; padding: 2rem .5rem 2rem 0;
+    font-size: .82rem; line-height: 1.35;
+    scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
+  }
+  .spec-toc ol { list-style: none; margin: 0; padding: 0; }
+  .spec-toc > ol > li { margin: .55rem 0 0; }
+  .spec-toc > ol > li > a { font-weight: 700; }
+  .spec-toc ol ol { padding-left: .8rem; margin-top: .15rem; }
+  .spec-toc ol ol li { margin: .1rem 0; }
+  .spec-toc a { color: var(--muted); text-decoration: none; display: block; padding: .05rem 0 .05rem .5rem;
+                border-left: 2px solid transparent; }
+  .spec-toc a:hover { color: var(--ink); }
+  .spec-toc a.current { color: var(--ink); border-left-color: var(--partials); }
+}

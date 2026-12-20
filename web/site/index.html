@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fkc: a parametric audio codec for folk music</title>
+<meta name="description" content="fkc codes folk music at about 2 kbit/s, 15 kB per minute, as a few pure tones and shaped noise. Listen to examples, try it in the browser, read the specification.">
+<link rel="stylesheet" href="{{ROOT}}assets/site.css">
+<link rel="icon" href="{{ROOT}}assets/favicon.svg" type="image/svg+xml">
+<style>
+  .hero { padding: 1rem 0 .5rem; }
+  .hero h1 { font-size: 2.4rem; margin-bottom: .8rem; }
+  .rates { font-size: .95rem; color: var(--muted); }
+  .rates b { color: var(--ink); }
+  .ways {
+    list-style: none; padding: 0; margin: 2rem 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink);
+  }
+  .ways li { margin: 0; }
+  .ways a {
+    display: block; height: 100%; padding: 1rem 1.1rem 1.1rem 0; color: var(--ink); text-decoration: none;
+  }
+  .ways li + li a { padding-left: 1.1rem; border-left: 1px solid var(--rule); }
+  .ways a:hover .go { color: var(--partials); text-decoration: underline; }
+  .ways .go { display: block; font-weight: 700; font-size: 1.15rem; margin: .15rem 0 .3rem; }
+  .ways .what { display: block; font-size: .92rem; color: var(--muted); line-height: 1.45; }
+  .poster { margin: 2.5rem 0 0; text-align: center; }
+  .poster img {
+    max-width: 100%; height: auto; border: 1px solid var(--rule);
+    box-shadow: 0 1px 0 var(--rule), 0 .6rem 1.6rem -1rem rgba(35, 28, 21, .45);
+  }
+  .poster figcaption { font-size: .85rem; color: var(--muted); margin-top: .6rem; }
+  @media (max-width: 40rem) {
+    .hero h1 { font-size: 1.8rem; }
+    .ways li + li a { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+  }
+</style>
+</head>
+<body>
+<!--#masthead page="home"-->
+<main>
+  <section class="hero prose">
+    <p class="kicker">Version {{FKC_VERSION}} · free software (MIT)</p>
+    <h1>Folk music at two kilobits per second</h1>
+    <p class="lede">fkc does not store a waveform. Fifty times a second it writes down a handful of
+    pure tones, each with a pitch and a loudness, and a rough profile of the hiss-like rest; the
+    decoder re-creates the sound from that description. A typical file runs at 2&nbsp;kbit/s, about
+    15&nbsp;kB per minute: a three-minute song fits in 45&nbsp;kB, sixty-four times smaller than a
+    128&nbsp;kbit/s MP3. What survives is melody, words, timbre and expression, low-fidelity on
+    purpose, like a voice on an old wireless set. It was tuned by ear on folk recordings: solo voices
+    and instruments, small ensembles, choirs.</p>
+    <p class="rates"><b>Which rate.</b> 2&nbsp;kbit/s is the default and the rate for most uses;
+    4&nbsp;kbit/s is the high-quality variant and 3&nbsp;kbit/s lies in between. 1.5&nbsp;kbit/s is
+    about the lowest that stays pleasant to listen to; below that, fkc is a proof of concept.</p>
+  </section>
+
+  <ul class="ways">
+    <li><a href="{{ROOT}}demo/"><span class="kicker">Listen</span><span class="go">Listening comparison</span>
+      <span class="what">Historic recordings at 1.5, 2 and 4&nbsp;kbit/s, next to Opus at 6 and 12.</span></a></li>
+    <li><a href="{{ROOT}}encode/"><span class="kicker">Try it</span><span class="go">Transcode a file</span>
+      <span class="what">Encode your own audio or play an .fkc file, in the browser: nothing is uploaded.</span></a></li>
+    <li><a href="{{ROOT}}spec/"><span class="kicker">Read</span><span class="go">The specification</span>
+      <span class="what">The bitstream, the decoder and the encoder, with the reasons for each rule.</span></a></li>
+    <li><a href="{{REPO_URL}}/releases"><span class="kicker">Get it</span><span class="go">Source and releases</span>
+      <span class="what">libfkc (C11), the <code>fkc</code> command-line tool and a VLC plugin.</span></a></li>
+  </ul>
+
+  <figure class="poster">
+    <a href="{{ROOT}}fkc-poster.png"><img src="{{ROOT}}{{POSTER_PREVIEW}}" width="{{POSTER_W}}" height="{{POSTER_H}}" loading="lazy"
+      alt="The fkc poster: how the codec turns a recording into partial tracks and a noise profile, and what the bits are spent on."></a>
+    <figcaption>The fkc poster. Select it for the full-size image.</figcaption>
+  </figure>
+</main>
+<!--#colophon-->
+</body>
+</html>

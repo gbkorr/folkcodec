@@ -1,0 +1,64 @@
+# Build the web site (web/build.sh) and publish it on GitHub Pages: the specification, the listening demo
+# (audio from the demo-media branch, if it exists) and the in-browser encoder (libfkc compiled to WebAssembly).
+# Repository settings: Pages > Source = GitHub Actions.
+name: pages
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'libfkc/**', 'SPEC.md', 'fkc-poster.png', '.github/workflows/pages.yml']
+  workflow_dispatch:      # run by hand, e.g. after pushing to demo-media
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is there a demo-media branch?
+        id: media
+        run: |
+          if git ls-remote --exit-code --heads origin demo-media >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.media.outputs.exists == 'true'
+        with:
+          ref: demo-media
+          path: media
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 7.0.5
+      - run: sudo apt-get install -y --no-install-recommends imagemagick   # the poster's preview
+      - name: Build
+        env:
+          FKC_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          cd web
+          npm ci --omit=dev
+          if [ -d ../media ]; then ./build.sh ../_site ../media; else ./build.sh ../_site; fi
+      - name: Test the WebAssembly build
+        run: node web/test/node-test.mjs _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

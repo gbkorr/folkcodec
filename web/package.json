@@ -1,0 +1,17 @@
+{
+  "name": "fkc-site",
+  "private": true,
+  "description": "Build tools for the fkc web site (see README.md). Nothing here is shipped to the browser.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node test/node-test.mjs",
+    "test:browser": "node test/browser-test.mjs"
+  },
+  "dependencies": {
+    "marked": "18.4.2"
+  },
+  "devDependencies": {
+    "puppeteer-core": "26.3.0"
+  }
+}

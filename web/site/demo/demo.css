@@ -1,0 +1,50 @@
+/* SPDX-License-Identifier: MIT
+ * The listening comparison: a table of recordings x versions and a transport bar docked at the bottom. */
+
+body { padding-bottom: 6rem; }
+
+table.compare { width: 100%; margin-top: 1.5rem; }
+.compare thead th { font-size: .9rem; white-space: nowrap; padding-right: .4rem; }
+.compare thead th small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
+.compare tbody th, .compare tbody td { vertical-align: top; padding: .55rem .4rem .55rem 0; }
+.compare tbody th { font-weight: 400; width: 30%; min-width: 12rem; }
+.compare .title { font-weight: 700; line-height: 1.3; }
+.compare .meta { font-size: .82rem; color: var(--muted); line-height: 1.35; margin-top: .15rem; }
+.compare .meta a { color: inherit; }
+.compare tr.current .title { color: var(--partials); }
+
+button.v {
+  display: block; width: 100%; min-width: 5.5rem; padding: .45rem .3rem;
+  text-transform: none; letter-spacing: 0; font-size: .9rem; line-height: 1.25;
+  border: 1px solid var(--rule); background: var(--paper);
+}
+button.v:hover { border-color: var(--ink); background: var(--paper); }
+button.v .rate { display: block; font-size: .75rem; color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
+button.v[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+button.v[aria-pressed="true"] .rate { color: var(--paper-dark); }
+a.dl {
+  display: block; text-align: center; font-size: .72rem; margin-top: .2rem; color: var(--muted);
+  text-decoration: none; font-variant-numeric: lining-nums;
+}
+a.dl:hover { color: var(--partials); text-decoration: underline; }
+
+.credits { margin-top: 3rem; font-size: .92rem; }
+.credits h2 { font-size: 1.15rem; border-top: 3px double var(--rule); padding-top: .6rem; }
+
+.transport-dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
+  background: var(--paper); border-top: 3px double var(--ink); padding: .65rem 1.25rem;
+}
+.transport-dock .transport { max-width: var(--wide); margin: 0 auto; }
+
+/* narrow screens: each recording is a block with its versions in a grid */
+@media (max-width: 48rem) {
+  .compare thead { display: none; }
+  .compare, .compare tbody, .compare tr { display: block; }
+  .compare tr { padding: .6rem 0; border-bottom: 1px solid var(--rule);
+                display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; }
+  .compare tbody th { grid-column: 1 / -1; width: auto; border: 0; padding: 0 0 .2rem; }
+  .compare tbody td { border: 0; padding: 0; }
+  button.v { min-width: 0; }
+  .transport-dock { padding: .5rem .75rem; }
+}
