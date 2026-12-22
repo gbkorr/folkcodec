@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>fkc: listening comparison</title>
-<meta name="description" content="Historic folk recordings coded with fkc at 1, 2 and 4 kbit/s, next to Opus at 6 and 12 kbit/s.">
+<meta name="description" content="What fkc is, and how it sounds: folk recordings coded with fkc at 4, 2 and 1.5 kbit/s, next to the original and Opus at 8 kbit/s, with the size of each file.">
 <link rel="stylesheet" href="{{ROOT}}assets/site.css">
 <link rel="stylesheet" href="demo.css">
 <link rel="icon" href="{{ROOT}}assets/favicon.svg" type="image/svg+xml">
@@ -14,15 +14,30 @@
 <main>
   <h1>Listening comparison</h1>
   <div class="prose">
-    <p>Each recording is given in several versions: the original as the codecs receive it (mono,
-    16 kHz), Opus at 6 kbit/s (its lowest rate) and at 12 kbit/s, both in music mode, and fkc at
-    1.5, 2 and 4 kbit/s (2 is its default; 4 its high-quality rate). The number under each button is the measured rate of the actual stream.
-    Every version is matched to the same loudness (−21 LUFS), so the differences are not just level.</p>
+    <h2>What is fkc?</h2>
+    <p class="lede">fkc is an audio codec, like MP3, built for folk music: voices, acoustic instruments,
+    small groups and choirs. Its aim is to make a recording as small as it can be while it is still worth
+    listening to. A three-minute song that takes about 2,900&nbsp;kB as an MP3 takes about 45&nbsp;kB as
+    fkc, sixty-four times less.</p>
+    <p>The price is fidelity, and fkc pays it on purpose. Think of a song coming out of an old radio, or
+    down a poor telephone line: the sound is thin and a little hissy, but you can still follow the tune,
+    catch the words, tell a fiddle from a voice and hear how the singer shapes each phrase. fkc keeps that
+    much and spends almost nothing on the rest. It does not store the sound wave, only a description of it:
+    fifty times a second, a handful of pure tones, each with a pitch and a loudness, and a rough measure of
+    the hiss-like rest. The player rebuilds the sound from that description.</p>
+
+    <h2>What you are hearing</h2>
+    <p>Each row is one recording in five versions. The <b>original</b> is the recording at full
+    bandwidth, mixed to mono. <b>fkc</b> comes at 4, 2 and 1.5&nbsp;kbit/s: 2 is the default, 4 the
+    high-quality rate and 1.5 about the lowest that stays listenable. <b>Opus</b>, a modern
+    general-purpose codec, is there for scale, at 8&nbsp;kbit/s, four times fkc's default rate. Each box
+    gives the size of that file for the whole recording.
     <p class="muted small">Pick a version to play it. Another version of the same recording carries on
-    from the same moment, for quick comparison. Keys: <kbd>1</kbd>–<kbd>9</kbd> switch version,
+    from the same moment, for quick comparison. Keys: <kbd>1</kbd>–<kbd>5</kbd> switch version,
     <kbd>Space</kbd> play or pause, <kbd>←</kbd> <kbd>→</kbd> seek 5&nbsp;s, <kbd>↑</kbd> <kbd>↓</kbd>
-    previous or next recording. The fkc files themselves can be downloaded under their buttons, and
-    played back on the <a href="{{ROOT}}encode/">transcoder page</a>.</p>
+    previous or next recording. So that only the sound is compared, every version plays at the same
+    loudness (−21&nbsp;LUFS); the sizes are those of the real files. To try fkc on your own
+    recordings, use the <a href="{{ROOT}}encode/">transcoder page</a>.</p>
   </div>
 
   <div class="table-wrap">
