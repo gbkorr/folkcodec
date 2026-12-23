@@ -78,7 +78,10 @@ function setup() {
   // ---- playing ----
   function pick(ti, vi) {
     const t = tracks[ti], v = versions[vi];
-    if (player.group !== t.id) player.prepare(versions.map(x => t.files[x.id]));   // load the other versions' headers
+    // Each version loads only when it is picked. Loading the other versions'
+    // headers ahead (player.prepare) left Firefox unable to start a recording
+    // after a few: a load that should start would wait forever for a
+    // connection, or a version would report "playing" with its clock stuck at 0.
     player.select({ group: t.id, key: v.id, url: t.files[v.id], title: t.title,
                     subtitle: `${v.label} ${v.note}` });
   }

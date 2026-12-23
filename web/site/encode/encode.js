@@ -325,7 +325,7 @@ function showEncoded(src, rate, r) {
     { key: "in", label: "Original", sub: "16 kHz mono", url: wavIn, title },
     { key: "fkc", label: "fkc", sub: `${rate.bps / 1000} kbit/s`, url: result.wavOut, title },
   ]);
-  player.prepare([wavIn, result.wavOut]);
+  player.prepare([wavIn, result.wavOut], result.id);
   player.select({ group: result.id, key: "fkc", url: result.wavOut, title, subtitle: `fkc ${rate.bps / 1000} kbit/s`, autoplay: false });
 
   const dl = document.createElement("button");

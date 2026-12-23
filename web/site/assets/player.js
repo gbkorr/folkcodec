@@ -6,6 +6,9 @@
 // and any number of audio sources grouped by recording: picking another
 // version of the recording that is playing carries on from the same moment,
 // for quick comparison; picking another recording starts from the top.
+// It keeps the audio elements of one recording at a time: picking another
+// recording releases the others' (a browser gives a page only a few
+// connections to a server, and a paused element can hold one open).
 //
 //   const player = new ABPlayer(document.querySelector(".transport"));
 //   player.onselect = (group, key) => { ... highlight the chosen button ... };
@@ -29,7 +32,8 @@ export class ABPlayer {
     this.seek = bar.querySelector(".seek");
     this.timeEl = bar.querySelector(".time");
     this.nowEl = bar.querySelector(".now");
-    this.audios = new Map();          // url -> HTMLAudioElement
+    this.audios = new Map();          // url -> HTMLAudioElement, of the current recording
+    this.groups = new Map();          // url -> the group its element was made for
     this.cur = null;                  // { group, key, audio }
     this.dragging = false;
     this.onselect = null;             // (group, key) after every select
@@ -55,10 +59,11 @@ export class ABPlayer {
   get group() { return this.cur?.group ?? null; }
   get key() { return this.cur?.key ?? null; }
 
-  // One audio element per URL, created on first use and kept, so that
-  // switching back and forth is instant.
-  audioFor(url) {
+  // One audio element per URL, created on first use and kept while its group
+  // is the current one, so that switching back and forth is instant.
+  audioFor(url, group) {
     let a = this.audios.get(url);
+    this.groups.set(url, group);
     if (!a) {
       a = new Audio();
       a.preload = "metadata";
@@ -73,9 +78,13 @@ export class ABPlayer {
     return a;
   }
 
-  /** Starts loading the headers of these URLs (e.g. the other versions of a recording). */
-  prepare(urls) {
-    for (const u of urls) this.audioFor(u);
+  /**
+   * Starts loading the headers of these URLs of a group. Only for blob URLs
+   * (the transcoder): with files from a server, many elements loading at once
+   * can stall Firefox (see demo.js).
+   */
+  prepare(urls, group) {
+    for (const u of urls) this.audioFor(u, group);
   }
 
   /** Drops the element of a URL (call before revoking a blob URL). */
@@ -83,9 +92,17 @@ export class ABPlayer {
     const a = this.audios.get(url);
     if (!a) return;
     if (a === this.audio) { a.pause(); this.cur = null; this.showState(); this.showTime(0); }
+    this.release(url);
+  }
+
+  // Stops an element's download and frees its connection.
+  release(url) {
+    const a = this.audios.get(url);
+    a.pause();
     a.removeAttribute("src");
     a.load();
     this.audios.delete(url);
+    this.groups.delete(url);
   }
 
   /**
@@ -103,7 +120,8 @@ export class ABPlayer {
     const at = same ? prev.audio.currentTime : 0;
     const play = same ? !prev.audio.paused : autoplay;
     prev?.audio.pause();
-    const a = this.audioFor(url);
+    const a = this.audioFor(url, group);
+    if (!same) for (const [u, g] of this.groups) if (g !== group) this.release(u);
     a.preload = "auto";
     this.cur = { group, key, audio: a };
     // a seek before the metadata has loaded is dropped, so wait for it
