@@ -11,8 +11,8 @@ const head = document.getElementById("head");
 const rows = document.getElementById("rows");
 const player = new ABPlayer(document.querySelector(".transport"));
 
-const kbps = bps => (bps / 1000).toFixed(2) + " kbit/s";
-const kB = bytes => bytes < 10240 ? (bytes / 1024).toFixed(1) + " kB" : Math.round(bytes / 1024) + " kB";
+/** A file size in kilobytes (1 kB = 1000 bytes): "8.4 kB", "45 kB", "2,953 kB". */
+const kB = bytes => (bytes < 9950 ? (bytes / 1000).toFixed(1) : Math.round(bytes / 1000).toLocaleString("en")) + " kB";
 
 function el(tag, props = {}, ...children) {
   const e = document.createElement(tag);
@@ -36,44 +36,48 @@ else {
   // the site was built without the demo-media branch
   rows.replaceChildren(el("tr", {}, el("td", { className: "muted",
     textContent: "The recordings for this comparison are still being chosen. Until then, try fkc on your own music in the transcoder." })));
-  document.querySelector(".credits")?.remove();
+  document.getElementById("credits-open").remove();
 }
 
 /** The table, the player and the keyboard controls, for the recordings in tracks.json. */
 function setup() {
   // ---- the table ----
   for (const v of versions)
-    head.append(el("th", { scope: "col" }, v.label, el("small", { textContent: v.note })));
+    head.append(el("th", { scope: "col" }, v.codec, el("small", { textContent: v.note })));
 
+  // one row per recording, under a heading row per group (the recordings come grouped)
   rows.replaceChildren();
+  const trackRows = [];
   tracks.forEach((t, ti) => {
-    const meta = el("div", { className: "meta", textContent: [t.artists, t.year].filter(Boolean).join(" · ") });
-    if (t.source) {
-      meta.append(meta.textContent ? " · " : "",
-        el("a", { href: t.source, textContent: "source", target: "_blank", rel: "noopener" }));
+    if (ti === 0 || t.group !== tracks[ti - 1].group) {
+      rows.append(el("tr", { className: "group" },
+        el("th", { scope: "colgroup", colSpan: versions.length + 1, textContent: t.group || "Other recordings" })));
     }
+    // the label: the instruments (the main one first), the title, the artists and the year
     const tr = el("tr", {}, el("th", { scope: "row", className: "track" },
-      el("div", { className: "title", textContent: t.title }), meta));
+      el("div", { className: "instr", textContent: t.instruments || t.title }),
+      t.instruments ? el("div", { className: "title", textContent: t.title }) : "",
+      el("div", { className: "meta", textContent: [t.artists, t.year].filter(Boolean).join(", ") })));
+    trackRows.push(tr);
     versions.forEach((v, vi) => {
+      const size = kB(t.bytes[v.id]);
       const b = el("button", { type: "button", className: "v" },
         el("span", { className: "label", textContent: v.label }),
-        el("span", { className: "rate", textContent: v.id === "raw" ? "reference" : kbps(t.rates[v.id]) }));
+        el("span", { className: "size", textContent: size }));
       b.dataset.t = ti;
       b.dataset.v = vi;
-      b.setAttribute("aria-label", `${t.title}: ${v.label} ${v.note}`);
+      b.setAttribute("aria-label", `${t.title}: ${v.codec} ${v.note}, ${size}`);
       b.setAttribute("aria-pressed", "false");
       b.addEventListener("click", () => pick(ti, vi));
-      const td = el("td", {}, b);
-      const s = t.streams[v.id];
-      if (s && s.url.endsWith(".fkc")) {
-        td.append(el("a", { className: "dl", href: s.url, download: `${t.id}-${v.id}.fkc`,
-          textContent: `.fkc · ${kB(s.bytes)}`, title: "Download the fkc stream" }));
-      }
-      tr.append(td);
+      tr.append(el("td", {}, b));
     });
     rows.append(tr);
   });
+  // the sources and notes, in a dialog opened from the (?) by the column head
   document.getElementById("credits").innerHTML = data.creditsHtml;   // rendered from SOURCES.md at build time
+  const dialog = document.getElementById("credits-dialog");
+  document.getElementById("credits-open").addEventListener("click", () => dialog.showModal());
+  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });   // a click outside it
 
   // ---- playing ----
   function pick(ti, vi) {
@@ -83,7 +87,7 @@ function setup() {
     // after a few: a load that should start would wait forever for a
     // connection, or a version would report "playing" with its clock stuck at 0.
     player.select({ group: t.id, key: v.id, url: t.files[v.id], title: t.title,
-                    subtitle: `${v.label} ${v.note}` });
+                    subtitle: `${v.codec} ${v.note}` });
   }
 
   player.onselect = (group, key) => {
@@ -91,7 +95,7 @@ function setup() {
     const ti = tracks.findIndex(t => t.id === group), vi = versions.findIndex(v => v.id === key);
     document.querySelector(`button.v[data-t="${ti}"][data-v="${vi}"]`)?.setAttribute("aria-pressed", "true");
     for (const r of rows.querySelectorAll("tr.current")) r.classList.remove("current");
-    rows.children[ti]?.classList.add("current");
+    trackRows[ti]?.classList.add("current");
   };
 
   // the play button with nothing chosen yet starts the first recording's original
@@ -99,7 +103,7 @@ function setup() {
   player.showState();
 
   document.addEventListener("keydown", e => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || dialog.open) return;
     const tag = e.target.tagName;
     if (tag === "INPUT" && e.key !== " ") return;                             // the slider's own keys
     if ((tag === "BUTTON" || tag === "A") && (e.key === " " || e.key === "Enter")) return;

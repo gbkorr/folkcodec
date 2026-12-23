@@ -63,9 +63,12 @@ Pages use two template markers, `<!--#masthead page="id"-->` and `<!--#colophon-
 ### The listening demo
 
 `demo/tracks.json` comes from the media's `rates.tsv` (one row per recording, one column per coded
-version, with the measured bit rates) and `SOURCES.md` (a table with the credits per recording,
-then notes, shown under the table). To add a recording or a version, add its row or column and its
-files (`<name>/<version>.webm`, optionally `<name>/<version>.fkc`) to the media; the page follows.
+version, with the measured bit rates) and `SOURCES.md` (a table with the credits per recording, in
+the order the page lists them, then notes, shown under the table). The first column is always the
+original (`<name>/original.webm`: full bandwidth, mono, Opus at about the quality of a 128 kbit/s
+MP3), played and sized as it is. Each coded version is played from `<name>/<version>.webm` and sized
+from its stream, `<name>/<version>.fkc` or `.opus`. Sizes are in kilobytes (1 kB = 1000 bytes). To add a recording or a version, add its row or column and its files to the media; the
+page follows. The media branch's `make.sh` renders them (and `prep.sh` makes its inputs).
 
 ### The transcoder
 

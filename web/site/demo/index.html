@@ -42,16 +42,22 @@
 
   <div class="table-wrap">
     <table class="compare" id="compare">
-      <thead><tr id="head"><th scope="col">Recording</th></tr></thead>
+      <thead><tr id="head"><th scope="col">Recording
+        <button type="button" class="help" id="credits-open" aria-haspopup="dialog"
+          aria-label="Sources and notes" title="Sources and notes">?</button></th></tr></thead>
       <tbody id="rows"><tr><td class="muted">Loading the recordings…</td></tr></tbody>
     </table>
   </div>
 
-  <section class="credits prose" aria-labelledby="credits-title">
-    <h2 id="credits-title">Sources and credits</h2>
-    <div id="credits"></div>
-  </section>
 </main>
+
+<dialog class="credits" id="credits-dialog" aria-labelledby="credits-title">
+  <div class="credits-head">
+    <h2 id="credits-title">Sources and notes</h2>
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  </div>
+  <div class="prose" id="credits"></div>
+</dialog>
 <!--#colophon-->
 
 <div class="transport-dock">

@@ -8,7 +8,7 @@ minute of music takes about 15 kB, a 64th of a 128 kbit/s MP3. The result is lo-
 on an old radio than to a CD: it keeps the melody, the words, the timbre and the expression of a performance,
 and gives up the fine detail.
 
-- **Listen** to fkc next to Opus on a few recordings: [the demo](https://gbkorr.github.io/folkcodec/demo/)
+- **Listen** to fkc next to the original and Opus, with the size of each file: [the demo](https://gbkorr.github.io/folkcodec/demo/)
 - **Try it** in your browser, nothing uploaded: [encode or play a file](https://gbkorr.github.io/folkcodec/encode/)
 - **Read** how it works, down to the last bit: [the specification](SPEC.md)
   ([as a web page](https://gbkorr.github.io/folkcodec/spec/))
@@ -102,7 +102,7 @@ and the reasons for the existing rules are in SPEC §7 and §8.
   (`libfkc/cli/audio_in.c`), and `FKC_API`, which needs `__declspec(dllexport)` for a DLL.
 - Prebuilt VLC plugin for macOS (and Windows), whose VLC builds load outside plugins.
 - A MIME type and desktop entry for `.fkc`, so that file managers open it in VLC.
-- The listening demo: modern recordings next to the historic ones, and more comparisons.
+- The listening demo: more comparisons.
 
 ## Licence
 
