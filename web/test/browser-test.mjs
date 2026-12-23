@@ -157,8 +157,6 @@ for (const path of ["", "spec/", "demo/", "encode/"]) {
       console.log(`encode: done in ${((Date.now() - t0) / 1000).toFixed(1)} s (page)\n  ` + stats.join("\n  "));
       await page.click('#versions button[data-key="in"]');
       await new Promise(r => setTimeout(r, 1000));
-      await page.click('[data-zoom="25"]');
-      await new Promise(r => setTimeout(r, 500));
       await page.evaluate(() => document.getElementById("details").scrollIntoView());
       await page.screenshot({ path: join(out, "encode-result.png"), fullPage: true });
       await page.click("#downloads button.primary");

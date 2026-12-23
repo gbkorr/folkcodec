@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The transcoder's worker: runs libfkc (WebAssembly) and the spectrograms off
-// the page's thread. One job at a time; the page waits for the answer.
+// The transcoder's worker: runs libfkc (WebAssembly) off the page's thread. One job at a time; the page waits for the answer.
 //
 // Messages in:
 //   { type: "encode", channels: [Float32Array, ...], bitrate, K }
@@ -14,7 +13,6 @@
 //   { type: "error", message }
 
 import { loadFkc, FkcError, bitGroups, partialSummary } from "./fkc-api.js";
-import { computeSpectrogram, hopFor, referenceLevel, toLevels } from "./spectrogram.js";
 
 // The longest .fkc file the page decodes: the decoded samples and the
 // parameters are held in memory (about 4 MB per minute).
@@ -23,15 +21,6 @@ const MAX_DECODE_MINUTES = 90;
 let fkcPromise = loadFkc();
 
 const stage = s => self.postMessage({ type: "stage", stage: s });
-
-/** Spectrograms of the input and the decoded audio on the same scale and columns. */
-function spectrograms(input, decoded) {
-  const n = input ? input.length : decoded.length, hop = hopFor(n);
-  const a = input ? computeSpectrogram(input, hop) : null;
-  const b = computeSpectrogram(decoded, hop, n);
-  const ref = referenceLevel(a || b);
-  return { specIn: a && toLevels(a, ref), specOut: toLevels(b, ref) };
-}
 
 function mono(fkc, channels) {
   if (channels.length === 1) return channels[0];
@@ -51,15 +40,12 @@ async function encode({ channels, bitrate, K }) {
   const encodeMs = performance.now() - t0;
   stage("decoding");
   const dec = fkc.decode(bytes);
-  stage("analysing");
-  const { specIn, specOut } = spectrograms(input, dec.pcm);
   const msg = {
     type: "encoded", bytes, stats, groups: bitGroups(stats), encodeMs,
-    input, decoded: dec.pcm, specIn, specOut,
-    tracks: { ...dec.params, K: dec.K, nframes: dec.nframes },
+    input, decoded: dec.pcm,
     summary: partialSummary(dec.params, dec.K, dec.nframes),
   };
-  self.postMessage(msg, [bytes.buffer, input.buffer, dec.pcm.buffer, specIn.levels.buffer, specOut.levels.buffer]);
+  self.postMessage(msg, [bytes.buffer, input.buffer, dec.pcm.buffer]);
 }
 
 async function decode({ bytes }) {
@@ -71,14 +57,11 @@ async function decode({ bytes }) {
                     "Use the fkc command-line tool for longer files.");
   stage("decoding");
   const dec = fkc.decode(bytes);
-  stage("analysing");
-  const { specOut } = spectrograms(null, dec.pcm);
   self.postMessage({
-    type: "decoded", pcm: dec.pcm, specOut,
+    type: "decoded", pcm: dec.pcm,
     info: { ...head, K: dec.K, nframes: dec.nframes, truncated: dec.truncated, lib: fkc.version() },
-    tracks: { ...dec.params, K: dec.K, nframes: dec.nframes },
     summary: partialSummary(dec.params, dec.K, dec.nframes),
-  }, [dec.pcm.buffer, specOut.levels.buffer]);
+  }, [dec.pcm.buffer]);
 }
 
 self.onmessage = async e => {

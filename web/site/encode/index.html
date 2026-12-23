@@ -23,7 +23,7 @@
     <div class="drop" id="drop">
       <input type="file" id="file" class="visually-hidden" accept="audio/*,.fkc,.wav,.mp3,.flac,.ogg,.opus,.m4a,.webm">
       <label for="file" class="button primary">Choose a file</label>
-      <span class="hint">or drop one here: any audio the browser can play (WAV, MP3, FLAC, Ogg…), up to
+      <span class="hint">or drop one anywhere on this page: any audio the browser can play (WAV, MP3, FLAC, Ogg…), up to
         20 minutes, or an <code>.fkc</code> file</span>
     </div>
     <p class="fileinfo" id="fileinfo" hidden></p>
@@ -32,12 +32,10 @@
   <!-- 2. the rate (audio files only) -->
   <section class="panel" id="encode-panel" aria-labelledby="rate-title">
     <h2 id="rate-title" class="kicker">2 · Bit rate</h2>
-    <fieldset class="dial" id="rates">
-      <legend class="visually-hidden">Bit rate</legend>
-      <div class="scale" id="scale"><!-- filled in by encode.js from RATES --></div>
-    </fieldset>
-    <p class="rate-note" id="rate-note" aria-live="polite"></p>
-    <button type="button" class="primary" id="encode" disabled>Encode</button>
+    <div class="rate-row">
+      <select id="rate" aria-labelledby="rate-title"><!-- filled in by encode.js from RATES --></select>
+      <button type="button" class="primary" id="encode" disabled>Encode</button>
+    </div>
   </section>
 
   <!-- progress and messages -->
@@ -69,22 +67,6 @@
       <div class="bits" id="bits" hidden>
         <div class="bar" id="bitbar" aria-hidden="true"></div>
         <ul class="legend" id="bitlegend"></ul>
-      </div>
-
-      <div class="spectro" id="spectro">
-        <div class="spectro-bar">
-          <span class="kicker">Spectrograms</span>
-          <label class="check" id="overlay-label"><input type="checkbox" id="overlay" checked> show the coded partials</label>
-          <span class="zoom" role="group" aria-label="Zoom">
-            <button type="button" class="link" data-zoom="0" aria-pressed="true">whole file</button> ·
-            <button type="button" class="link" data-zoom="25" aria-pressed="false">detail</button> ·
-            <button type="button" class="link" data-zoom="50" aria-pressed="false">fine</button>
-          </span>
-        </div>
-        <div class="scroller" id="scroller">
-          <div class="lanes" id="lanes"><!-- one lane per spectrogram, a time axis and a playback cursor --></div>
-        </div>
-        <p class="caption muted small" id="spectro-caption"></p>
       </div>
     </div>
   </section>

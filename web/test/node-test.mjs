@@ -143,8 +143,7 @@ for (const inp of inputs) {
   const done = sent.find(m => m.type === "encoded");
   if (!done) fail("worker: no 'encoded' message: " + JSON.stringify(sent.map(m => m.type + (m.message ? ": " + m.message : ""))));
   else {
-    console.log(`worker: encoded ${done.bytes.length} bytes; spectrograms ${done.specIn.cols}x${done.specIn.rows} and ` +
-      `${done.specOut.cols}x${done.specOut.rows}; ${done.summary.tracks} tracks, peak ${done.summary.peak} partials`);
+    console.log(`worker: encoded ${done.bytes.length} bytes; ${done.summary.tracks} tracks, peak ${done.summary.peak} partials`);
     sent.length = 0;
     await globalThis.onmessage({ data: { type: "decode", bytes: done.bytes } });
     const d = sent.find(m => m.type === "decoded");

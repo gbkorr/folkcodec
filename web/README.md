@@ -45,10 +45,9 @@ site/                  copied as is
   encode/              the transcoder:
     index.html, encode.js, encode.css   the page
     audio-in.js        reads audio files with the browser's decoders, at 16 kHz
-    worker.js          runs libfkc and the spectrograms in a worker
+    worker.js          runs libfkc in a worker
     fkc-api.js         JavaScript interface to the WebAssembly build (also used by the tests)
     fkc-constants.js   the format's constants and grids (what the page needs without libfkc)
-    spectrogram.js     spectrograms (computed in the worker, painted on the page)
     wav.js             16-bit WAV writer
     mp3-worker.js      MP3 encoding with lamejs, loaded only when asked for
   vendor/lamejs/       lamejs 1.2.1, unmodified (LGPL-3.0)
@@ -79,8 +78,7 @@ files (`<name>/<version>.webm`, optionally `<name>/<version>.fkc`) to the media;
   callback; the page shows the elapsed time and a dial that follows a rough estimate. The bit rate
   choices and their slot caps are one table, `RATES`, at the top of `encode.js`.
 - **Output.** `.fkc` files are decoded in the worker; they can be saved as MP3 (lamejs, 48 kbit/s,
-  16 kHz mono) or WAV (16-bit, 16 kHz mono). The spectrograms show 50 Hz to 8 kHz on a logarithmic
-  axis; the partial tracks drawn over them come from `fkc_decoder_params`.
+  16 kHz mono) or WAV (16-bit, 16 kHz mono).
 
 The WebAssembly build follows the native build's floating-point discipline (`-O2`,
 `-ffp-contract=off`, no fast-math) and produces the same streams as the native encoder on the
