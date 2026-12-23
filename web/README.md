@@ -14,9 +14,7 @@ web/build.sh /tmp/site media                # <out_dir> [media_dir]
 python3 -m http.server -d /tmp/site         # then open http://localhost:8000/
 ```
 
-Needs Node 20 or newer with npm, Emscripten (the site is built with 7.0.5) and, optionally,
-ImageMagick (for a lighter preview of the poster on the front page; without it the full-size PNG
-is shown). `media_dir` is a checkout of the `demo-media` branch, which holds the demo's audio (it
+Needs Node 20 or newer with npm and Emscripten (the site is built with 7.0.5). `media_dir` is a checkout of the `demo-media` branch, which holds the demo's audio (it
 is kept off `main` to keep the repository small), e.g. `git worktree add media demo-media`. Without
 it the demo page says that its recordings are still being chosen. `FKC_REPO_URL` sets the repository address used
 in the pages' links (default in `build.sh`).
@@ -27,7 +25,7 @@ in the pages' links (default in `build.sh`).
 2. compiles libfkc to WebAssembly with `wasm/build.sh` into `encode/fkc-wasm.js` and `encode/fkc-wasm.wasm`;
 3. renders `../SPEC.md` into `spec/index.html` (`tools/render-spec.mjs`, with `templates/spec.html`);
 4. copies the demo media and writes `demo/tracks.json` (`tools/build-demo.mjs`);
-5. copies `../fkc-poster.png` (and makes `fkc-poster-preview.jpg`);
+5. copies `../fkc-poster.png` (the front page shows it at full size: a smaller copy blurs its text);
 6. fills in the shared masthead and footer and the `{{...}}` settings in every page
    (`tools/site-lib.mjs`).
 

@@ -25,12 +25,33 @@
   .ways a:hover .go { color: var(--partials); text-decoration: underline; }
   .ways .go { display: block; font-weight: 700; font-size: 1.15rem; margin: .15rem 0 .3rem; }
   .ways .what { display: block; font-size: .92rem; color: var(--muted); line-height: 1.45; }
-  .poster { margin: 2.5rem 0 0; text-align: center; }
+  /* the poster: wider than the column, up to its own size (2000 px), so that its text reads without zooming */
+  .poster {
+    width: min(calc(100vw - 2.5rem), 2000px); margin: 2.5rem 0 0 50%; transform: translateX(-50%);
+    text-align: center;
+  }
+  .poster a { display: block; cursor: zoom-in; }
   .poster img {
-    max-width: 100%; height: auto; border: 1px solid var(--rule);
+    display: block; width: 100%; height: auto; border: 1px solid var(--rule);
     box-shadow: 0 1px 0 var(--rule), 0 .6rem 1.6rem -1rem rgba(35, 28, 21, .45);
   }
   .poster figcaption { font-size: .85rem; color: var(--muted); margin-top: .6rem; }
+  /* the lightbox: the poster as wide as the window allows (up to its own size), and on small screens
+     wider than the window, to scroll around in */
+  dialog.lightbox {
+    width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+    background: rgba(35, 28, 21, .88); overflow: auto; cursor: zoom-out;
+  }
+  dialog.lightbox::backdrop { background: transparent; }
+  dialog.lightbox img {
+    display: block; width: max(min(2000px, 100vw - 3rem), 1200px); max-width: none; height: auto; margin: 1.5rem auto;
+  }
+  dialog.lightbox .close {
+    position: fixed; top: .8rem; right: 1.2rem; z-index: 1; width: 2.4rem; height: 2.4rem; padding: 0;
+    border: 0; border-radius: 50%; background: var(--ink); color: var(--paper);
+    font-size: 1.5rem; line-height: 1; letter-spacing: 0;
+  }
+  dialog.lightbox .close:hover { background: #3a2f24; color: var(--paper); }
   @media (max-width: 40rem) {
     .hero h1 { font-size: 1.8rem; }
     .ways li + li a { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
@@ -67,11 +88,30 @@
   </ul>
 
   <figure class="poster">
-    <a href="{{ROOT}}fkc-poster.png"><img src="{{ROOT}}{{POSTER_PREVIEW}}" width="{{POSTER_W}}" height="{{POSTER_H}}" loading="lazy"
+    <a href="{{ROOT}}fkc-poster.png" id="poster-link"><img src="{{ROOT}}fkc-poster.png" width="{{POSTER_W}}" height="{{POSTER_H}}" loading="lazy"
       alt="The fkc poster: how the codec turns a recording into partial tracks and a noise profile, and what the bits are spent on."></a>
-    <figcaption>The fkc poster. Select it for the full-size image.</figcaption>
+    <figcaption>The fkc poster. Select it to see it at full size.</figcaption>
   </figure>
 </main>
+
+<dialog class="lightbox" id="lightbox" aria-label="The fkc poster at full size">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <img src="{{ROOT}}fkc-poster.png" loading="lazy" width="{{POSTER_W}}" height="{{POSTER_H}}" alt="The fkc poster at full size.">
+</dialog>
+<script>
+  // the poster opens over the page instead of on its own; a click or Escape closes it
+  (() => {
+    const link = document.getElementById("poster-link"), box = document.getElementById("lightbox");
+    if (!box.showModal) return;                  // no <dialog>: the link opens the image
+    link.addEventListener("click", e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;   // a new tab, as asked
+      e.preventDefault();
+      box.showModal();
+      box.scrollTo(0, 0);
+    });
+    box.addEventListener("click", () => box.close());
+  })();
+</script>
 <!--#colophon-->
 </body>
 </html>

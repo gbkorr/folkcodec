@@ -8,9 +8,8 @@
 #            (see tools/build-demo.mjs for the layout). Without it the demo
 #            page says that its recordings are still being chosen.
 #
-# Needs Node >= 20 and npm (for the build tools in package.json), Emscripten
-# (emcc on PATH, the site is built with 7.0.5) and, optionally, ImageMagick
-# (a lighter preview of the poster for the front page).
+# Needs Node >= 20 and npm (for the build tools in package.json) and Emscripten
+# (emcc on PATH, the site is built with 7.0.5).
 #
 # Settings (environment):
 #   FKC_REPO_URL  the GitHub repository's address, used in every page's links
@@ -60,17 +59,8 @@ else
   node "$here/tools/build-demo.mjs" --none "$out/demo"
 fi
 
-# 5. the poster, and a lighter preview of it for the front page if ImageMagick is there
+# 5. the poster (the front page shows it as it is: a smaller copy blurs its text)
 cp "$root/fkc-poster.png" "$out/fkc-poster.png"
-if command -v magick >/dev/null; then im=magick; elif command -v convert >/dev/null; then im=convert; else im=; fi
-FKC_POSTER_PREVIEW=fkc-poster.png
-if [ -n "$im" ]; then
-  $im "$root/fkc-poster.png" -resize '1400x1400>' -strip -quality 85 "$out/fkc-poster-preview.jpg"
-  FKC_POSTER_PREVIEW=fkc-poster-preview.jpg
-else
-  echo "note: ImageMagick not found; the front page shows the full-size poster" >&2
-fi
-export FKC_POSTER_PREVIEW
 
 # 6. the shared masthead and footer, relative links, settings
 node --input-type=module -e "

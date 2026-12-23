@@ -10,7 +10,6 @@ export function siteVars(env = process.env) {
   return {
     REPO_URL: env.FKC_REPO_URL || "https://github.com/gbkorr/folkcodec",
     FKC_VERSION: env.FKC_VERSION || "",
-    POSTER_PREVIEW: env.FKC_POSTER_PREVIEW || "fkc-poster.png",
   };
 }
 
