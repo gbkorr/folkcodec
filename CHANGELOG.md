@@ -3,7 +3,7 @@
 fkc's version numbers follow the reference implementation. The bitstream has its own format version (SPEC §4.1),
 which is 1 in every release so far: every stream decodes with every release.
 
-## 1.2.1 (unreleased)
+## 1.2.1 (2026-12-24)
 
 The first public release.
 
