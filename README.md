@@ -102,7 +102,6 @@ and the reasons for the existing rules are in SPEC §7 and §8.
   (`libfkc/cli/audio_in.c`), and `FKC_API`, which needs `__declspec(dllexport)` for a DLL.
 - Prebuilt VLC plugin for macOS (and Windows), whose VLC builds load outside plugins.
 - A MIME type and desktop entry for `.fkc`, so that file managers open it in VLC.
-- The listening demo: more comparisons.
 
 ## Licence
 
