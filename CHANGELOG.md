@@ -46,3 +46,8 @@ specification, was written for this version.
 ## 1.0.0
 
 The first version of the format and of the reference encoder and decoder.
+
+## alpha
+
+12 iterations or so figuring out the structure and rules for the codec to use.
+
