@@ -4,3 +4,5 @@ build*/
 _site/
 # the demo-media branch, checked out next to main by the Pages workflow
 media/
+# frickin mac junk
+*.DS_Store
