@@ -1,3 +1,8 @@
+# Preface
+This project was coded and documented entirely by Claude, as a bit of an experiment. I'll be writing an article soon on the development process. As far as I can tell, this is by far the best non-neural codec available at this bitrate (2k and 4k).
+
+- gbkorr, 26 Dec '26
+
 # fkc
 
 **A parametric audio codec for folk music, at about 2 kbit/s.**
