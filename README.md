@@ -1,5 +1,5 @@
 # Preface
-This project was coded and documented entirely by Claude, as a bit of an experiment. I'll be writing an article soon on the development process. As far as I can tell, this is by far the best non-neural codec available at this bitrate (2k and 4k).
+This project was coded and documented entirely by Claude, as a bit of an experiment. I'll be writing an article soon on the development process. As far as I can tell, this is the only non-neural music codec available at this bitrate.
 
 - gbkorr, 26 Dec '26
 
