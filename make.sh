@@ -13,7 +13,7 @@
 #                               of a 128 kbit/s MP3; the page also gives the size such an MP3 would have)
 #   fkc-4k.webm, fkc-2k.webm,   fkc at 4000, 2000 and 1500 bit/s (the  } decoded and brought back to
 #   fkc-1.5k.webm               encoder's default slot cap)            } -21 LUFS, then delivered as
-#   opus-8k.webm                libopus at 8 kbit/s, music mode        } Opus at 40 kbit/s (transparent
+#   opus-8k.webm                libopus at 8 kbit/s, CELT (music) only } Opus at 40 kbit/s (transparent
 #                                                                      } for 16 kHz mono), so only the
 #                                                                      } codec under test is heard
 #   fkc-*.fkc, opus-8k.opus     the coded streams themselves (kept if they already exist); the page
@@ -62,7 +62,9 @@ for n in $names; do
     row="$row\t$(awk -v b="$(wc -c < "$s")" -v d="$dur" 'BEGIN {printf "%.0f", b*8/d}')"
   done
   s="$out/opus-8k.opus"
-  [ -f "$s" ] || ffmpeg -nostdin -v error -y -i "$src" -c:a libopus -b:a 8k -vbr on -application audio "$s"
+  # -application lowdelay forces CELT, Opus's music coder: with "audio" libopus still picks SILK, its
+  # speech coder, below about 16 kbit/s mono
+  [ -f "$s" ] || ffmpeg -nostdin -v error -y -i "$src" -c:a libopus -b:a 8k -vbr constrained -application lowdelay "$s"
   ffmpeg -nostdin -v error -y -i "$s" -ar 16000 -c:a pcm_s16le "$tmp/dec.wav"
   deliver "$tmp/dec.wav" "$out/opus-8k.webm"
   row="$row\t$(opus_bps "$s" "$dur")"
