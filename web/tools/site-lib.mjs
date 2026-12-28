@@ -68,8 +68,7 @@ export function colophon(root, vars) {
   fkc${v} · <a href="${esc(vars.REPO_URL)}">source code and releases</a> ·
   set in C059 and Nimbus Mono PS by URW
   (<a href="${esc(vars.REPO_URL)}/blob/main/web/site/assets/fonts/README.md">AGPL-3.0 with font exception</a>)
-</footer>`
-    </footer>
+</footer>
 <dialog id="welcome" class="welcome">
   <p>Howdy! This is experimental, and all writing and code is by Claude.</p>
   <form method="dialog"><button class="primary">Got it.</button></form>
