@@ -185,3 +185,11 @@ input[type=range].seek:disabled { opacity: .5; }
   body { background: #fff; }
   .masthead nav, .colophon { display: none; }
 }
+/* ---- first-visit welcome box (markup in tools/site-lib.mjs) ---- */
+.welcome {
+  max-width: 28rem; padding: 1.25rem 1.5rem;
+  color: var(--ink); background: var(--paper);
+  border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--rule);
+}
+.welcome::backdrop { background: rgb(35 28 21 / .35); }
+.welcome form { margin: 0; text-align: right; }
